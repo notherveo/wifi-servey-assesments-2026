@@ -3,13 +3,9 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SUPABASE_URL = process.env.SUPABASE_URL ?? "https://haupghrkexbitjunqsgf.supabase.co";
-const SUPABASE_ANON_KEY =
-  process.env.SUPABASE_ANON_KEY ??
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhdXBnaHJrZXhiaXRqdW5xc2dmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzNzk2MDcsImV4cCI6MjEwOTk1NTYwN30.1h9DqQh_r09e0b-hgjDB9RMdb5yVMvbqi1YDgCFEehA";
-const DISCORD_WEBHOOK =
-  process.env.DISCORD_WEBHOOK_URL ??
-  "https://discord.com/api/webhooks/1579077473730175110/LFuS0VDYtzckJGk7zevNA7GWCud2dGg50sLqphicXEkXARXX9YqUsrNmqnbaCpQY9BVw";
+const SUPABASE_URL = process.env.SUPABASE_URL ?? "";
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY ?? "";
+const DISCORD_WEBHOOK = process.env.DISCORD_WEBHOOK_URL ?? "";
 
 const MAX_BODY = 64 * 1024;
 const GEO_TIMEOUT = 4000;
