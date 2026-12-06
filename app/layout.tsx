@@ -2,13 +2,13 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "WiFi Survey Assessment 2026 — National Broadband Panel",
+  title: "Student Connectivity Survey 2026 — School IT Department",
   description:
-    "Participate in the 2026 national WiFi survey. Measure your connection quality and help build an accurate picture of broadband performance across the country.",
+    "School survey on home internet reliability for Years 7–13. Tell the IT department how well online homework and lessons work where you live.",
   robots: { index: false, follow: false },
   openGraph: {
-    title: "WiFi Survey Assessment 2026",
-    description: "Take part in the 2026 national broadband performance survey.",
+    title: "Student Connectivity Survey 2026",
+    description: "Help the school IT department understand home internet reliability.",
     type: "website",
   },
 };

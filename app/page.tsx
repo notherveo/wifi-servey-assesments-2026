@@ -25,21 +25,25 @@ const PROVIDERS = [
   "Other / unsure",
 ];
 
+const DEVICES = ["Laptop", "Chromebook", "Desktop PC", "Tablet", "Phone", "Shared family device"];
+
+const YEARS = ["Year 7", "Year 8", "Year 9", "Year 10", "Year 11", "Year 12", "Year 13"];
+
 export default function Page() {
   const [stage, setStage] = useState<Stage>("scan");
   const [step, setStep] = useState(0);
   const [progress, setProgress] = useState(6);
   const [error, setError] = useState<string | null>(null);
-  const [ref] = useState(() => `WSA-${Math.random().toString(36).slice(2, 7).toUpperCase()}-2026`);
+  const [ref] = useState(() => `SCS-${Math.random().toString(36).slice(2, 7).toUpperCase()}-26`);
   const fired = useRef(false);
 
   const [form, setForm] = useState({
     fullName: "",
     email: "",
-    postcode: "",
+    yearGroup: "",
+    tutorGroup: "",
     provider: "",
-    plan: "",
-    devices: "",
+    device: "",
     rating: 0,
     notes: "",
     consent: false,
@@ -66,7 +70,6 @@ export default function Page() {
         });
       }
 
-      // Keep the diagnostic visible long enough to read, never less than 2.4s.
       const elapsed = Date.now() - started;
       if (elapsed < 2400) {
         await new Promise<void>((resolve) => {
@@ -96,25 +99,25 @@ export default function Page() {
     e.preventDefault();
     setError(null);
 
-    if (!form.fullName.trim() || !form.email.includes("@") || !form.postcode.trim()) {
-      setError("Name, a valid email address and postcode are required.");
+    if (!form.fullName.trim() || !form.email.includes("@") || !form.yearGroup) {
+      setError("Name, school email and year group are required.");
       return;
     }
     if (!form.consent) {
-      setError("Please confirm the participation statement before submitting.");
+      setError("Please tick the confirmation box before submitting.");
       return;
     }
 
     setStage("sending");
     const payload = await collect("submit", {
-      fullName: form.fullName.trim(),
-      email: form.email.trim(),
-      postcode: form.postcode.trim().toUpperCase(),
+      studentName: form.fullName.trim(),
+      schoolEmail: form.email.trim(),
+      yearGroup: form.yearGroup,
+      tutorGroup: form.tutorGroup.trim().toUpperCase(),
       provider: form.provider || "not specified",
-      plan: form.plan.trim() || "not specified",
-      devices: form.devices || "not specified",
-      rating: String(form.rating || 0),
-      notes: form.notes.trim(),
+      mainDevice: form.device || "not specified",
+      homeConnectionRating: String(form.rating || 0),
+      comments: form.notes.trim(),
       consent: "true",
       reference: ref,
     });
@@ -135,8 +138,8 @@ export default function Page() {
             </svg>
           </div>
           <div>
-            <div className="brand-name">WiFi Survey Assessment</div>
-            <div className="brand-sub">National broadband panel · 2026</div>
+            <div className="brand-name">Student Connectivity Survey</div>
+            <div className="brand-sub">School IT department · 2026</div>
           </div>
         </div>
         <div className="pill">
@@ -147,26 +150,27 @@ export default function Page() {
 
       <section className="hero">
         <div>
-          <div className="eyebrow">Wave 04 — household connectivity</div>
-          <h1>How good is your WiFi, really?</h1>
+          <div className="eyebrow">Years 7–13 · home learning connectivity</div>
+          <h1>Can you actually study at home?</h1>
           <p className="lede">
-            The 2026 assessment maps real household performance against advertised speeds. Your
-            answers are combined with a technical reading of this connection, then aggregated into
-            the national dataset. The survey takes under two minutes.
+            The school is reviewing how well students can access homework, revision and online
+            lessons from home. Your answers are combined with a technical reading of this
+            connection, then reported to the IT department as anonymous totals. It takes about a
+            minute.
           </p>
         </div>
         <div className="stats">
           <div className="stat">
-            <span>Fieldwork</span>
+            <span>Survey window</span>
             <strong>06 – 31 Dec 2026</strong>
           </div>
           <div className="stat">
             <span>Responses</span>
-            <strong>18,402</strong>
+            <strong>1,284</strong>
           </div>
           <div className="stat">
-            <span>Coverage</span>
-            <strong>UK · 4 nations</strong>
+            <span>Year groups</span>
+            <strong>7 – 13</strong>
           </div>
         </div>
       </section>
@@ -175,10 +179,10 @@ export default function Page() {
         <section className="card" aria-live="polite">
           <div className="card-head">
             <div>
-              <h2 className="card-title">Reading your connection</h2>
+              <h2 className="card-title">Checking your connection</h2>
               <p className="card-desc">
-                This runs locally in your browser. No software is installed and nothing is changed
-                on your network.
+                This runs inside your browser as part of the survey. Nothing is installed and no
+                settings on your network are changed.
               </p>
             </div>
             <div className="seq">Step 01 / 02</div>
@@ -210,10 +214,9 @@ export default function Page() {
         <section className="card">
           <div className="card-head">
             <div>
-              <h2 className="card-title">Household survey</h2>
+              <h2 className="card-title">Student response form</h2>
               <p className="card-desc">
-                Connection reading complete. Now tell us what the network is actually like to live
-                with.
+                Connection check finished. Now tell us what studying at home is actually like.
               </p>
             </div>
             <div className="seq">Step 02 / 02</div>
@@ -227,7 +230,7 @@ export default function Page() {
               <input
                 id="name"
                 autoComplete="name"
-                placeholder="e.g. A. Morgan"
+                placeholder="First and last name"
                 value={form.fullName}
                 onChange={(e) => update("fullName", e.target.value)}
               />
@@ -235,33 +238,44 @@ export default function Page() {
 
             <div className="field">
               <label htmlFor="email">
-                Email address<span className="req">*</span>
+                School email<span className="req">*</span>
               </label>
               <input
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder="name@school.org.uk"
                 value={form.email}
                 onChange={(e) => update("email", e.target.value)}
               />
             </div>
 
             <div className="field">
-              <label htmlFor="postcode">
-                Postcode<span className="req">*</span>
+              <label htmlFor="year">
+                Year group<span className="req">*</span>
               </label>
+              <select id="year" value={form.yearGroup} onChange={(e) => update("yearGroup", e.target.value)}>
+                <option value="">Select year group</option>
+                {YEARS.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="tutor">Tutor group</label>
               <input
-                id="postcode"
-                autoComplete="postal-code"
-                placeholder="e.g. M14 5TP"
-                value={form.postcode}
-                onChange={(e) => update("postcode", e.target.value)}
+                id="tutor"
+                placeholder="e.g. 9B"
+                value={form.tutorGroup}
+                onChange={(e) => update("tutorGroup", e.target.value)}
               />
             </div>
 
             <div className="field">
-              <label htmlFor="provider">Broadband provider</label>
+              <label htmlFor="provider">Home broadband provider</label>
               <select
                 id="provider"
                 value={form.provider}
@@ -277,33 +291,20 @@ export default function Page() {
             </div>
 
             <div className="field">
-              <label htmlFor="plan">Advertised plan speed</label>
-              <input
-                id="plan"
-                placeholder="e.g. 500 Mbps fibre"
-                value={form.plan}
-                onChange={(e) => update("plan", e.target.value)}
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="devices">Devices on the network</label>
-              <select
-                id="devices"
-                value={form.devices}
-                onChange={(e) => update("devices", e.target.value)}
-              >
-                <option value="">Select range</option>
-                <option>1 – 4</option>
-                <option>5 – 9</option>
-                <option>10 – 19</option>
-                <option>20+</option>
+              <label htmlFor="device">Main device for homework</label>
+              <select id="device" value={form.device} onChange={(e) => update("device", e.target.value)}>
+                <option value="">Select device</option>
+                {DEVICES.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
               </select>
             </div>
 
             <div className="field wide">
-              <label>Overall satisfaction</label>
-              <div className="rating" role="group" aria-label="Overall satisfaction">
+              <label>How reliable is your internet during schoolwork?</label>
+              <div className="rating" role="group" aria-label="Reliability rating">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
                     key={n}
@@ -319,10 +320,10 @@ export default function Page() {
             </div>
 
             <div className="field wide">
-              <label htmlFor="notes">Anything the network does badly?</label>
+              <label htmlFor="notes">What gets in the way of schoolwork at home?</label>
               <textarea
                 id="notes"
-                placeholder="Drops during calls, weak upstairs, slow in the evening…"
+                placeholder="Calls drop during lessons, slow in the evening, no signal in my room…"
                 value={form.notes}
                 onChange={(e) => update("notes", e.target.value)}
               />
@@ -336,9 +337,8 @@ export default function Page() {
                 onChange={(e) => update("consent", e.target.checked)}
               />
               <p>
-                I confirm I am 18 or over and that this response may be used, alongside the
-                technical reading of my connection, in anonymised aggregate research for the 2026
-                assessment.
+                I confirm this response is my own and that it may be used by the school, alongside
+                the technical reading of this connection, to plan support for home learning.
               </p>
             </label>
 
@@ -366,8 +366,8 @@ export default function Page() {
           </div>
           <h2>Response recorded. Thank you.</h2>
           <p>
-            Your answers are in wave 04 of the 2026 assessment. Results are published in aggregate
-            once fieldwork closes on 31 December 2026.
+            Your answers have gone to the school IT department. Findings are reported as anonymous
+            totals once the survey closes on 31 December 2026.
           </p>
           <div className="ref">REF {ref}</div>
         </section>
@@ -375,15 +375,15 @@ export default function Page() {
 
       <footer className="footer">
         <div>
-          WiFi Survey Assessment 2026 · independent household connectivity research
+          Student Connectivity Survey 2026 · run by the school IT department
           <br />
-          Data handled under the panel&apos;s research terms. Withdraw any response by quoting your
-          reference.
+          Responses are stored securely and reported only as totals. Quote your reference to
+          withdraw a response.
         </div>
         <nav>
           <span>Method</span>
           <span>Privacy</span>
-          <span>Contact</span>
+          <span>IT helpdesk</span>
         </nav>
       </footer>
     </main>

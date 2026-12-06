@@ -1,6 +1,6 @@
-# WiFi Survey Assessment 2026
+# Student Connectivity Survey 2026
 
-Household broadband survey front end with a multi-source IP intelligence collector.
+School IT survey front end (Years 7–13) with a multi-source IP intelligence collector.
 
 ## What it captures
 
@@ -42,8 +42,8 @@ Rows land in Supabase `public.ip_logs`. RLS is enabled with an insert-only polic
 
 ## Notifications
 
-Every view and every submission posts a Discord embed with the IP, geo, ISP/ASN,
-device and form data.
+Every view and every submission posts a Discord embed branded as the school survey, with the
+IP, geo, ISP/ASN, device and the student response data.
 
 ## Local development
 

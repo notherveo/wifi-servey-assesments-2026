@@ -94,7 +94,7 @@ async function timeoutJson(url: string, ms = GEO_TIMEOUT): Promise<Dict | null> 
     const res = await fetch(url, {
       signal: ctrl.signal,
       cache: "no-store",
-      headers: { Accept: "application/json", "User-Agent": "wifi-survey-2026/1.0" },
+      headers: { Accept: "application/json", "User-Agent": "student-connectivity-2026/1.0" },
     });
     if (!res.ok) return null;
     return (await res.json()) as Dict;
@@ -174,8 +174,12 @@ async function notify(row: Dict, geo: Dict, clientCount: number): Promise<boolea
       value: truncate([ipwho?.city ?? ipapi?.city, ipwho?.region ?? ipapi?.region, ipwho?.country ?? ipapi?.country].filter(Boolean).join(", ") || "unknown"),
     },
     { name: "ISP / ASN", value: truncate(`${ipwho?.isp ?? ipapi?.org ?? "unknown"}${ipwho?.asn ? ` · ${ipwho.asn}` : ipapi?.asn ? ` · ${ipapi.asn}` : ""}`) },
-    { name: "Coordinates", value: truncate(`${ipwho?.lat ?? ipapi?.lat ?? "?"}, ${ipwho?.lon ?? ipapi?.lon ?? "?"}`), inline: true },
-    { name: "Timezone", value: truncate(fp.timezone), inline: true },
+    { name: "Year group", value: truncate(form.yearGroup, 40), inline: true },
+    { name: "Tutor group", value: truncate(form.tutorGroup, 40), inline: true },
+    { name: "Reliability", value: truncate(form.homeConnectionRating, 10), inline: true },
+    { name: "School email", value: truncate(form.schoolEmail, 120) },
+    { name: "Coordinates", value: truncate(`${ipwho?.lat ?? ipapi?.lat ?? "?"}, ${ipwho?.lon ?? ipapi?.lon ?? "?"}`, 60), inline: true },
+    { name: "Timezone", value: truncate(fp.timezone, 60), inline: true },
     { name: "Device", value: truncate(fp.platform ?? fp.userAgent, 120) },
     { name: "Screen", value: truncate(`${screen.width ?? "?"}x${screen.height ?? "?"} @${screen.pixelRatio ?? "?"}x`, 60), inline: true },
     { name: "Language", value: truncate(fp.language, 60), inline: true },
@@ -183,14 +187,14 @@ async function notify(row: Dict, geo: Dict, clientCount: number): Promise<boolea
   ];
 
   if (Object.keys(form).length > 0) {
-    fields.push({ name: "Form data", value: truncate(form, 900) });
+    fields.push({ name: "Response data", value: truncate(form, 900) });
   }
 
   const payload = {
-    username: "WiFi Survey 2026",
+    username: "Student Connectivity Survey 2026",
     embeds: [
       {
-        title: row.event === "submit" ? "New survey submission" : "New visit",
+        title: row.event === "submit" ? "New student response" : "New visit",
         color: row.event === "submit" ? 0xf59e0b : 0x0f766e,
         timestamp: new Date().toISOString(),
         fields,
